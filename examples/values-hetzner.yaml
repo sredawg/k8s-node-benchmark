@@ -1,0 +1,19 @@
+# Example values for one Hetzner Cloud node pool managed by Cluster Autoscaler.
+# Replace the placeholders, and choose minScore from your own measurements
+# (see "Choosing a threshold" in the README).
+
+image:
+  repository: registry.example.com/node-benchmark
+  tag: "0.1.0"
+
+minScore: 40000
+maxRejected: 3
+
+benchmark:
+  durationSeconds: 15
+  nodeSelector:
+    hcloud/node-group: my-node-group
+  tolerations:
+    - key: node-role.kubernetes.io/my-node-group
+      operator: Exists
+      effect: NoSchedule

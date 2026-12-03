@@ -1,0 +1,6 @@
+apiVersion: v2
+name: node-benchmark
+description: Benchmarks new nodes and removes their startup taint when the score is acceptable
+type: application
+version: 0.0.0
+appVersion: "0.0.0"

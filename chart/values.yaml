@@ -1,0 +1,27 @@
+image:
+  repository: registry.example.com/node-benchmark
+  tag: ""
+  pullPolicy: IfNotPresent
+
+taintKey: startup-taint.cluster-autoscaler.kubernetes.io/benchmark
+minScore: 0
+
+rejectedTaintKey: node-benchmark.example.com/rejected
+maxRejected: 0
+
+benchmark:
+  durationSeconds: 30
+  nodeSelector: {}
+  tolerations: []
+  pauseImage: registry.k8s.io/pause:3.10
+
+controller:
+  interval: 5s
+  nodeSelector: {}
+  tolerations: []
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi

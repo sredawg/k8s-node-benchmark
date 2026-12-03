@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ .Release.Name }}-benchmark
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: node-benchmark
+    app.kubernetes.io/component: benchmark
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: node-benchmark
+      app.kubernetes.io/component: benchmark
+  updateStrategy:
+    type: OnDelete
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: node-benchmark
+        app.kubernetes.io/component: benchmark
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.benchmark.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      tolerations:
+        - key: {{ .Values.taintKey | quote }}
+          operator: Exists
+        {{- with .Values.benchmark.tolerations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: benchmark
+          image: "{{ .Values.image.repository }}/benchmark:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: DURATION
+              value: {{ .Values.benchmark.durationSeconds | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: pause
+          image: {{ .Values.benchmark.pauseImage }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 1m
+              memory: 4Mi
